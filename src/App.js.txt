@@ -1,0 +1,46 @@
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+
+function App() {
+  const [message, setMessage] = useState("Connecting to backend...");
+  const [jobs, setJobs] = useState([]);
+
+  useEffect(() => {
+    const API = process.env.REACT_APP_API_URL || "https://new-clean-umeed-backend.onrender.com";
+
+    // Test backend connection
+    axios.get(API + "/")
+      .then(() => setMessage("✅ Backend Connected Successfully!"))
+      .catch(() => setMessage("❌ Error connecting to backend"));
+
+    // Fetch jobs
+    axios.get(API + "/jobs")
+      .then(res => setJobs(res.data))
+      .catch(() => setJobs([]));
+  }, []);
+
+  return (
+    <div style={{ fontFamily: "Arial", textAlign: "center", padding: "20px" }}>
+      <h1>🌿 Umeed - रोज़गार सबके लिए 🌿</h1>
+      <h2>Jobs for Everyone</h2>
+      <p>{message}</p>
+
+      <h3>Available Jobs</h3>
+      <ul style={{ listStyle: "none", padding: 0 }}>
+        {jobs.length > 0 ? (
+          jobs.map((job, index) => (
+            <li key={index}><b>{job.title}</b> – {job.category}</li>
+          ))
+        ) : (
+          <li>No jobs found</li>
+        )}
+      </ul>
+
+      <p style={{ marginTop: "30px" }}>
+        Apply easily with <b>Mobile OTP Login</b>.
+      </p>
+    </div>
+  );
+}
+
+export default App;
